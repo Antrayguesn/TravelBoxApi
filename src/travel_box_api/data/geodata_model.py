@@ -1,5 +1,5 @@
-import uuid
 import hashlib
+import uuid
 
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -36,7 +36,7 @@ class GeoDataModel(Base):
             ]
         )
 
-        return hashlib.sha1(location.encode("utf-8")).hexdigest()
+        return hashlib.sha256(location.encode("utf-8")).hexdigest()
 
     def get_location(self):
         return "/".join(

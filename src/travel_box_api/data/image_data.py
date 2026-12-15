@@ -7,17 +7,17 @@ from travel_box_api.utils.geo_function import dms_to_dd
 
 
 class ImageData:
-    def __init__(self, file_path=None, **kwargs):
-        self.image_id = kwargs.get("image_id", None)
-        self.datetime = kwargs.get("created_time", None)
-        self.coord = kwargs.get("coord", None)
-        self.sha256 = kwargs.get("sha256", None)
+    def __init__(self, file_path: str = "", **kwargs):
+        self.image_id = kwargs.get("image_id")
+        self.datetime = kwargs.get("created_time")
+        self.coord = kwargs.get("coord")
+        self.sha256 = kwargs.get("sha256")
         self.exif = False
         self.path = file_path
         if file_path and kwargs.get("exif_scan", True):
             self.load_exif_data()
 
-    def parse_exif_datetime(self, value: str) -> datetime:
+    def parse_exif_datetime(self, value: str) -> datetime.datetime:
         for fmt in (
             "%Y:%m:%d %H:%M:%S.%f",
             "%Y:%m:%d %H:%M:%S",

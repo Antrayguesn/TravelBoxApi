@@ -4,12 +4,12 @@ import uuid
 import numpy as np
 from sklearn.cluster import DBSCAN
 
-from travel_box_api.data.log import log
-from travel_box_api.data.image_data import ImageData
 from travel_box_api.data.cluster_data import ClusterData
+from travel_box_api.data.image_data import ImageData
+from travel_box_api.data.log import log
 
 
-def _create_clusterize(images: list[ImageData], eps_km: float) -> list[ClusterData]:
+def _create_clusterize(images: list[ImageData], eps_km: float) -> dict[uuid.UUID, ClusterData]:
     images_with_coords = [image for image in images if image.coord]
 
     if not images_with_coords:
@@ -18,7 +18,6 @@ def _create_clusterize(images: list[ImageData], eps_km: float) -> list[ClusterDa
 
     coords = np.asarray([image.coord for image in images_with_coords], dtype=np.float64)
 
-    print(coords)
     # Conversion en radians
     eps_in_radians = eps_km / 6371
 
@@ -36,7 +35,7 @@ def _create_clusterize(images: list[ImageData], eps_km: float) -> list[ClusterDa
             continue
 
         if label not in label_to_uuid:
-            label_to_uuid[label] = str(uuid.uuid4())
+            label_to_uuid[label] = uuid.uuid4()
 
         cluster_id = label_to_uuid[label]
 

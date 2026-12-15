@@ -1,11 +1,11 @@
 import base64
 import xml.etree.ElementTree as ET
 
+from sqlalchemy import select
+
+from travel_box_api.data.geocluster_model import GeoClusterModel
 from travel_box_api.data.log import DEBUG_NO_KEY_COORD
 from travel_box_api.strategy.strategy import Strategy
-from travel_box_api.data.geocluster_model import GeoClusterModel
-
-from sqlalchemy import select
 
 
 # Get GPX file with geo informations of photos
@@ -26,12 +26,7 @@ class ExportClusterGPXStrategy(Strategy):
         trk_name = ET.SubElement(trk, "name")
         trk_name.text = "LazyGrouping"
 
-        query = (
-            select(GeoClusterModel)
-            .where(
-                GeoClusterModel.lat.is_not(None), GeoClusterModel.lon.is_not(None)
-            )
-        )
+        query = select(GeoClusterModel).where(GeoClusterModel.lat.is_not(None), GeoClusterModel.lon.is_not(None))
         geoclusters = GeoClusterModel.execute_query(query=query)
 
         for cluster in geoclusters:
@@ -43,7 +38,11 @@ class ExportClusterGPXStrategy(Strategy):
                 trk_cluster.set("lon", str(cluster.lon))
                 trk_cluster.set("lat", str(cluster.lat))
             except KeyError as e:
-                self.log(DEBUG_NO_KEY_COORD, f"Can't find key {e} for cluster {cluster.cluster_id}", cluster_id=cluster.cluster_id)
+                self.log(
+                    DEBUG_NO_KEY_COORD,
+                    f"Can't find key {e} for cluster {cluster.cluster_id}",
+                    cluster_id=cluster.cluster_id,
+                )
                 continue
 
             trk_name = ET.SubElement(trk_cluster, "name")

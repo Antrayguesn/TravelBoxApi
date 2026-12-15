@@ -1,10 +1,8 @@
 import os
 
+from travel_box_api.data.image_model import ImageModel
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import image_data_factory
-
-from travel_box_api.data.image_model import ImageModel
-
 
 DEFAULT_PHOTOS_DIR_PATH = "photos"
 UNSORTED_PHOTOS_PATH_VAR = "TB_UNSORTED_PHOTOS_PATH"
