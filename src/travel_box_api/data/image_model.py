@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Float, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -7,6 +8,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from travel_box_api.data.association_table import cluster_image_association_table, tag_image_association_table
 from travel_box_api.data.base import Base
 from travel_box_api.data.image_data import ImageData
+
+if TYPE_CHECKING:
+    from travel_box_api.data.cluster_model import ClusterModel
+    from travel_box_api.data.tag_model import TagModel
 
 
 class ImageModel(Base):

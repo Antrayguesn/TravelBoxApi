@@ -1,12 +1,14 @@
 import importlib
 import inspect
 import pkgutil
+import time
 
 import travel_box_api.strategy
+from travel_box_api.data.base import Base
 from travel_box_api.data.log import INFO_END_PROCESS, INFO_LOADING_DATA, INFO_RUN_STRATEGIES, log
+from travel_box_api.error.no_parameters_found_error import NoParametersFoundError
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.singleton import Singleton
-from travel_box_api.data.base import Base
 
 
 class StrategyManager(metaclass=Singleton):
@@ -52,19 +54,27 @@ class StrategyManager(metaclass=Singleton):
                     strategy_running = self.strategies[strat]
                     try:
                         params = {arg: kwargs[arg] for arg in args}
+                        t1 = time.perf_counter()
                         return_strategy = strategy_running.run(**params)
+                        t2 = time.perf_counter()
+                        log(INFO_END_PROCESS, f"End of strategy {strat}", "000", strategy_name=strat, spent_time_ms=(t2 - t1) * 1000)
                     except KeyError as e:
                         log("ERROR_0002", f"Can found arg {e}", "000")
                         raise KeyError from e
 
             elif isinstance(strategy, str):
                 strategy_running = self.strategies[strategy]
+                t1 = time.perf_counter()
                 return_strategy = strategy_running.run()
+                t2 = time.perf_counter()
+                log(INFO_END_PROCESS, f"End of strategy {strategy}", "000", strategy_name=strategy, spent_time_ms=(t2 - t1) * 1000)
             else:
                 log("ERROR_0001", f"Paramater not reconized {strategy}", self.SERVICE_CODE)
+                raise NoParametersFoundError(f"Paramater not reconized {strategy}")
 
-            db_objects = strategy_running.get_db_objects()
-            Base.save_all(db_objects)
+            if strategy_running:
+                db_objects = strategy_running.get_db_objects()
+                Base.save_all(db_objects)
 
         log(INFO_END_PROCESS, "End of process", "000")
         return return_strategy

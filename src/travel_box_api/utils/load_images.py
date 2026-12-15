@@ -6,6 +6,8 @@ from travel_box_api.data.log import DEBUG_PHOTO_CURRENTLY_PROCESS, INFO_LOADING_
 
 def load_images_from_dir(path, exclude_list: list = None):
     """Load images and extract their EXIF data using ImageData class"""
+    if exclude_list is None:
+        exclude_list = []
     log(INFO_LOADING_PHOTO, f"Loading photo data from path : {path}", path=path)
     data_images = {}
     for root, _, files in os.walk(path):
@@ -31,6 +33,8 @@ def load_images_from_dir(path, exclude_list: list = None):
 
 def image_data_factory(path, exclude_list: list = None):
     """Load images and extract their EXIF data using ImageData class"""
+    if exclude_list is None:
+        exclude_list = []
     log(INFO_LOADING_PHOTO, f"Loading photo data from path : {path}", path=path)
     exclude_set = set(exclude_list or ())
     for root, _, files in os.walk(path):

@@ -1,20 +1,32 @@
-import time
 import re
+import time
 
 import requests
+from sqlalchemy import func, select
 
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.data.geocluster_model import GeoClusterModel
-
-from sqlalchemy import select, func
+from travel_box_api.strategy.strategy import Strategy
 
 API_URL_NOMINATIM = "https://nominatim.openstreetmap.org/search.php?city={place}&country={country}&format=jsonv2"
 
 LIMIT_BATCH = 20
 
+CODE_NOMINATIM_TOO_MANY_REQUEST = 629
+
 
 # Find coord by place name when centroid doesn't exist
 class ClusterGeocodingStrategy(Strategy):
+    _bad_cluster: list = []
+
+    @classmethod
+    def get_bad_cluster(cls):
+        return cls._bad_cluster
+
+    @classmethod
+    def add_bad_cluster(cls, cluster_id):
+        if cluster_id not in cls._bad_cluster:
+            cls._bad_cluster.append(cluster_id)
+
     def __init__(self):
         super().__init__()
         self.STRATEGY_CODE = "010"
@@ -26,9 +38,7 @@ class ClusterGeocodingStrategy(Strategy):
     def __search_cluster_coord(self):
         query = (
             select(GeoClusterModel)
-            .where(
-                GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has()
-            )
+            .where(GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has())
             .limit(LIMIT_BATCH)
         )
 
@@ -37,6 +47,8 @@ class ClusterGeocodingStrategy(Strategy):
         modified_cluster = 0
 
         for cluster in geoclusters:
+            if cluster.id in ClusterGeocodingStrategy.get_bad_cluster():
+                continue
             try:
                 place = cluster.human_data.city if cluster.human_data.city else cluster.human_data.place
                 country = cluster.human_data.country
@@ -49,8 +61,12 @@ class ClusterGeocodingStrategy(Strategy):
                     headers={"User-agent": "classify - v0.1", "Accept-Language": "fr-FR, en;q=0.8"},
                     timeout=60,
                 )
-                if req.status_code == 629:
-                    return {"modified_cluster": 0, "cluster_without_data": None, "error": 629}
+                if req.status_code == CODE_NOMINATIM_TOO_MANY_REQUEST:
+                    return {
+                        "modified_cluster": 0,
+                        "cluster_without_data": None,
+                        "error": CODE_NOMINATIM_TOO_MANY_REQUEST,
+                    }
                 time.sleep(1)
             except KeyError as e:
                 self.log("WARNING_0010", f"Impossible de trouver la clé {e}")
@@ -69,6 +85,7 @@ class ClusterGeocodingStrategy(Strategy):
             if res:
                 details = res[0]
             else:
+                ClusterGeocodingStrategy.add_bad_cluster(cluster.id)
                 continue
 
             try:
@@ -82,9 +99,7 @@ class ClusterGeocodingStrategy(Strategy):
         query = (
             select(func.count())
             .select_from(GeoClusterModel)
-            .where(
-                GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has()
-            )
+            .where(GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has())
         )
 
         count = GeoClusterModel.execute_query(query=query)[0]

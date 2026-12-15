@@ -32,11 +32,7 @@ def get_map():
                 continue
 
             if level not in current_level:
-                current_level[level] = {
-                    "children": {},
-                    "is_leaf": False,
-                    "cluster_id": None
-                }
+                current_level[level] = {"children": {}, "is_leaf": False, "cluster_id": None}
 
             if index == len(levels) - 1:
                 current_level[level]["is_leaf"] = True

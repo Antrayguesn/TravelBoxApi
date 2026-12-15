@@ -1,10 +1,10 @@
 import os
 
+from travel_box_api.data.cluster_model import ClusterModel
+from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.data.image_model import ImageModel
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.clusterization import clusterize
-from travel_box_api.data.image_model import ImageModel
-from travel_box_api.data.geocluster_model import GeoClusterModel
-from travel_box_api.data.cluster_model import ClusterModel
 
 ESP_KM = 4
 
@@ -27,8 +27,7 @@ class GroupAllPhotosByLocationStrategy(Strategy):
         id_to_model = {i.id: i for i in images_model}
 
         clusters = clusterize(images, ESP_KM)
-        for k, v in clusters.items():
-            print(f"{k} -- {v.coord} - {len(v.images)}")
+        for _k, v in clusters.items():
             images_model_cluster = [id_to_model[id] for id in v.images]
 
             c = ClusterModel(images=images_model_cluster, type="FromDir")

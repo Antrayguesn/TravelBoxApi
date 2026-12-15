@@ -1,6 +1,6 @@
 #!/bin/python3
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.strategy.strategy import Strategy
 
 
 # Get all clusters

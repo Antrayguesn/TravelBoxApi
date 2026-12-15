@@ -4,10 +4,9 @@ import numpy as np
 from flask import Flask, jsonify, request, send_from_directory
 
 from travel_box_api.conf.strategy_sequences import SEQUENCES
-from travel_box_api.strategy.strategy_manager import StrategyManager
-
 from travel_box_api.data.base import Base
 from travel_box_api.data.database import engine
+from travel_box_api.strategy.strategy_manager import StrategyManager
 
 DEFAULT_IMPORT_DIR_PATH = "sorted/"
 IMPORTED_DIR_PATH_VAR = "TB_IMPORTED_DIR_PATH"
@@ -26,7 +25,6 @@ strategy_manager = StrategyManager()
 with engine.connect() as conn:
     # Create database schema
     Base.metadata.create_all(engine)
-    print("CREATED")
 
 
 # Dynamic

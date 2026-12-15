@@ -1,10 +1,14 @@
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from travel_box_api.data.association_table import tag_image_association_table
 from travel_box_api.data.base import Base
+
+if TYPE_CHECKING:
+    from travel_box_api.data.image_model import ImageModel
 
 
 class TagModel(Base):

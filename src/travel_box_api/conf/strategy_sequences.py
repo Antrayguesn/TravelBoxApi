@@ -15,5 +15,10 @@ SEQUENCES = {
         "/batch/find_place": {"STRATEGIES": ["FindPlaceNameStrategy"]},
         "/batch/purge_cluster": {"STRATEGIES": ["ClearEmptyClusterStrategy"]},
         "/batch/cluster_geocoding": {"STRATEGIES": ["ClusterGeocodingStrategy"]},
+        "/batch/import_all": {"STRATEGIES": [
+            "ImportImageStrategy",
+            "GroupAllPhotosByLocationStrategy",
+            "ImportClustersFromStructuredDirsStrategy"
+        ]}
     }
 }

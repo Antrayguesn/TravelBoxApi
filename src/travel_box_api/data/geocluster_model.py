@@ -1,9 +1,14 @@
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Float, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from travel_box_api.data.base import Base
+
+if TYPE_CHECKING:
+    from travel_box_api.data.cluster_model import ClusterModel
+    from travel_box_api.data.geodata_model import GeoDataModel
 
 
 class GeoClusterModel(Base):

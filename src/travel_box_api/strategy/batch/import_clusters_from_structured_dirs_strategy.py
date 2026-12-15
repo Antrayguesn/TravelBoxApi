@@ -1,17 +1,19 @@
 import os
 
+from travel_box_api.data.cluster_model import ClusterModel
+from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.data.geodata_model import GeoDataModel
+from travel_box_api.data.image_model import ImageModel
 from travel_box_api.data.log import DEBUG_PARSING_DIR
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import load_images_from_paths_list
-from travel_box_api.data.image_model import ImageModel
-from travel_box_api.data.geocluster_model import GeoClusterModel
-from travel_box_api.data.cluster_model import ClusterModel
-from travel_box_api.data.geodata_model import GeoDataModel
 
 DEFAULT_IMPORT_DIR_PATH = "sorted/"
 IMPORTED_DIR_PATH_VAR = "TB_IMPORTED_DIR_PATH"
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
+
+MIN_LOCATION = 3
 
 
 class ImportClustersFromStructuredDirsStrategy(Strategy):
@@ -24,8 +26,8 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
 
         geodata.continent = parts_location[0].strip()
         geodata.country = parts_location[1].strip()
-        geodata.city = parts_location[2].strip() if len(parts_location) > 3 else ""
-        geodata.place = parts_location[3].strip() if len(parts_location) > 3 else parts_location[2].strip()
+        geodata.city = parts_location[2].strip()
+        geodata.place = parts_location[3].strip() if len(parts_location) > MIN_LOCATION else ""
 
         return geodata
 
@@ -75,7 +77,7 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
             self.log("DEBUG_779", f"Parsing directory : {location}", location=location)
             parts_location = location.split(os.sep)
 
-            if len(parts_location) < 3:
+            if len(parts_location) < MIN_LOCATION:
                 self.log("WARNING_994", f"{location} is not a valid struct")
                 continue
 

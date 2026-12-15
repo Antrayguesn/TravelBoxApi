@@ -1,6 +1,6 @@
 import uuid
+from collections.abc import Iterable
 from datetime import datetime, timezone
-from typing import Iterable
 
 from sqlalchemy import DateTime, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -37,9 +37,8 @@ class Base(DeclarativeBase):
         if not objects:
             return
 
-        with Session(engine) as session:
-            with session.begin():
-                session.add_all(objects)
+        with Session(engine) as session, session.begin():
+            session.add_all(objects)
 
     @classmethod
     def find_by_id(cls, id_to_find):
@@ -71,6 +70,9 @@ class Base(DeclarativeBase):
     def execute_action_query(cls, query):
         with Session(engine) as session:
             return session.execute(query)
+
+    def to_dict(self):
+        raise NotImplementedError("Method 'to_dict' should be implemented by sub-classes")
 
     def __repr__(self):
         return repr(self.to_dict())
