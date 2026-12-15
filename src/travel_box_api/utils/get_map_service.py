@@ -1,44 +1,47 @@
-from travel_box_api.utils.manage_json_file import read_json_file
+from travel_box_api.data.geocluster_model import GeoClusterModel
 
 
 def get_map():
-    clusters = read_json_file()
     path_map = {}
 
-    for _, cluster in clusters.items():
-        if "location" in cluster:
-            levels = cluster["location"].split("/")
-            current_level = path_map
+    geo_clusters = GeoClusterModel.get_all()
 
-            for index, level in enumerate(levels):
-                if level not in current_level:
-                    # Initialiser chaque niveau comme un dict avec des enfants
-                    current_level[level] = {"children": {}, "is_leaf": False}
+    for geo_cluster in geo_clusters:
+        geodata = geo_cluster.human_data
 
-                # Si on est au dernier niveau, marquer comme feuille
-                if index == len(levels) - 1:
-                    current_level[level]["is_leaf"] = True
+        if not geodata:
+            if not geo_cluster.external_data:
+                continue
+            geodata = geo_cluster.external_data
 
-                # Descendre dans la hiérarchie
-                current_level = current_level[level]["children"]
+        levels = [
+            geodata.continent,
+            geodata.country,
+        ]
+
+        if geodata.city:
+            levels.append(geodata.city)
+
+        if geodata.place:
+            levels.append(geodata.place)
+
+        current_level = path_map
+
+        for index, level in enumerate(levels):
+            if not level:
+                continue
+
+            if level not in current_level:
+                current_level[level] = {
+                    "children": {},
+                    "is_leaf": False,
+                    "cluster_id": None
+                }
+
+            if index == len(levels) - 1:
+                current_level[level]["is_leaf"] = True
+                current_level[level]["cluster_id"] = geo_cluster.cluster_id
+
+            current_level = current_level[level]["children"]
 
     return path_map
-
-
-def get_map_location_cluster():
-    clusters = read_json_file()
-
-    return {c.location: c_id for c_id, c in clusters.items()}
-
-
-def get_cluster_by_location(location):
-    clusters = read_json_file()
-
-    for c_id, c in clusters.items():
-        if location == c["location"]:
-            c.update({"cluster_id": c_id})
-            for p_id, p in c["photos"].items():
-                p.update({"photo_id": p_id})
-            return c
-
-    return {}

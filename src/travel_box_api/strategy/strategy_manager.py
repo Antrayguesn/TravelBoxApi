@@ -3,17 +3,15 @@ import inspect
 import pkgutil
 
 import travel_box_api.strategy
-from travel_box_api.data.log import INFO_END_PROCESS, INFO_LOADING_DATA, INFO_RUN_STRATEGIES, INFO_WRITING_DATA, log
-from travel_box_api.error.cluster_file_json_error import CantFindClusterJsonError
+from travel_box_api.data.log import INFO_END_PROCESS, INFO_LOADING_DATA, INFO_RUN_STRATEGIES, log
 from travel_box_api.strategy.strategy import Strategy
-from travel_box_api.utils.manage_json_file import read_json_file, write_json_file
 from travel_box_api.utils.singleton import Singleton
+from travel_box_api.data.base import Base
 
 
 class StrategyManager(metaclass=Singleton):
     def __init__(self):
         self.SERVICE_CODE = "100"
-        self.clusters = None
         self.strategies = self.__load_strategies()
 
     def __load_strategies(self):
@@ -31,15 +29,6 @@ class StrategyManager(metaclass=Singleton):
 
         return strategies
 
-    def load_data(self):
-        """
-        Charge les données nécessaires pour le traitement.
-        """
-        try:
-            self.clusters = read_json_file()
-        except CantFindClusterJsonError:
-            self.clusters = None
-
     def process(self):
         """
         Traite les données chargées.
@@ -49,17 +38,10 @@ class StrategyManager(metaclass=Singleton):
         """
         raise NotImplementedError("La méthode 'process' doit être implémentée par les sous-classes.")
 
-    def save_results(self):
-        """
-        Sauvegarde les résultats du traitement.
-        """
-        write_json_file(self.clusters)
-
     def run_sequence(self, sequence, **kwargs):
         log(INFO_RUN_STRATEGIES, f"Run strategies {sequence}", self.SERVICE_CODE)
 
         log(INFO_LOADING_DATA, "Loading data ...", "000")
-        self.load_data()
 
         return_strategy = None
         strategy_running = None
@@ -70,20 +52,19 @@ class StrategyManager(metaclass=Singleton):
                     strategy_running = self.strategies[strat]
                     try:
                         params = {arg: kwargs[arg] for arg in args}
-                        return_strategy = strategy_running.run(clusters=self.clusters, **params)
+                        return_strategy = strategy_running.run(**params)
                     except KeyError as e:
                         log("ERROR_0002", f"Can found arg {e}", "000")
                         raise KeyError from e
 
             elif isinstance(strategy, str):
                 strategy_running = self.strategies[strategy]
-                return_strategy = strategy_running.run(self.clusters)
+                return_strategy = strategy_running.run()
             else:
-                log("ERROR_0001", "Paramater not reconized {strategy}", self.SERVICE_CODE)
-            self.clusters = strategy_running.clusters
+                log("ERROR_0001", f"Paramater not reconized {strategy}", self.SERVICE_CODE)
 
-        log(INFO_WRITING_DATA, "Writing data", "000")
-        self.save_results()
+            db_objects = strategy_running.get_db_objects()
+            Base.save_all(db_objects)
 
         log(INFO_END_PROCESS, "End of process", "000")
         return return_strategy

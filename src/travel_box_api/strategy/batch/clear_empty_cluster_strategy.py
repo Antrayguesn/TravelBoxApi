@@ -1,12 +1,8 @@
 #!/bin/python3
-
-"""
-Parse all clusters and remove the empty one
-"""
-
-import copy
-
 from travel_box_api.strategy.strategy import Strategy
+from travel_box_api.data.cluster_model import ClusterModel
+
+from sqlalchemy import delete
 
 
 class ClearEmptyClusterStrategy(Strategy):
@@ -14,10 +10,11 @@ class ClearEmptyClusterStrategy(Strategy):
         super().__init__()
         self.STRATEGY_CODE = "001"
 
-    def __clear_empty_cluster(self):
-        for cluster_id, cluster in copy.deepcopy(self.clusters).items():
-            if "photos" not in cluster or not cluster["photos"]:
-                del self.clusters[cluster_id]
-
     def process(self):
-        self.__clear_empty_cluster()
+        query = delete(ClusterModel).where(~ClusterModel.images.any())
+
+        r = ClusterModel.execute_action_query(query)
+
+        deleted_clusters = r.rowcount
+
+        return {"clusters_delete": deleted_clusters}
