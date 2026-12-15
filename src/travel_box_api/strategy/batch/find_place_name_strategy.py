@@ -1,8 +1,9 @@
 #!/bin/python3
 
-import copy
 import re
 import time
+
+from sqlalchemy import select, func
 
 import requests
 
@@ -10,9 +11,15 @@ from travel_box_api.data.log import DEBUG_FIND_CLUSTER_PLACE
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.country_code import COUNTRY_CODE
 
+from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.data.geodata_model import GeoDataModel
+
+
 # DUCKDUCK_URL = "https://duckduckgo.com/?q={search}&kl={locale}&format=json&kp=-2&kc=1&kaf=1"
 DUCKDUCK_URL = "https://duckduckgo.com/?q={search}&format=json"
 NOMINATIM_API = "https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=json"
+
+LIMIT_BATCH = 20
 
 
 # Looking on Internet to find the name of the place where were taken the photos
@@ -22,30 +29,38 @@ class FindPlaceNameStrategy(Strategy):
         self.STRATEGY_CODE = "004"
 
     def _find_place_name(self):
-        new_metadatas = copy.deepcopy(self.clusters)
-        for cluster, metadata in self.clusters.items():
+        query = select(GeoClusterModel).where(GeoClusterModel.external_data_id.is_(None), GeoClusterModel.lon.is_not(None), GeoClusterModel.lat.is_not(None)).limit(LIMIT_BATCH)
+        geoclusters = GeoClusterModel.execute_query(query=query)
+
+        nb_fetch_data = 0
+        geocoding_error = 0
+
+        if len(geoclusters) == 0:
+            self.log("INFO_1111", "No more cluster without GeoData")
+
+        for cluster in geoclusters:
+            self.log(DEBUG_FIND_CLUSTER_PLACE, f"Finding the place for the cluster {cluster.cluster.id}", cluster_id=cluster.cluster.id)
+
             try:
-                coord = metadata["centroid"]
-            except KeyError:
-                continue
-
-            if "continent" in metadata or "region" in metadata or "country" in metadata or "place" in metadata:
-                continue
-
-            self.log(DEBUG_FIND_CLUSTER_PLACE, f"Finding the place for the cluster {cluster}", cluster_id=cluster)
-
-            try:
+                url = NOMINATIM_API.format(lat=cluster.lat, lon=cluster.lon)
                 ret = requests.get(
-                    NOMINATIM_API.format(lat=coord[0], lon=coord[1]),
+                    url,
                     headers={"User-agent": "classify - v0.1", "Accept-Language": "fr-FR, en;q=0.8"},
                     timeout=60,
                 )
+                if ret.status_code == 629:
+                    return {"good_geocoding": 0, "cluster_without_data": None, "cluster_with_error": None, "error": 437}
                 res = ret.json()
+                self.log("DEBUG_777", f"Request {url}")
             except Exception as e:
+                self.log("ERROR_003", e)
                 self.log("EXCEPTION_002", e)
+                geocoding_error += 1
                 continue
 
             if "error" in res:
+                self.log("ERROR_003", res["error"], cluster_id=cluster.id)
+                geocoding_error += 1
                 continue
 
             region = None
@@ -73,18 +88,34 @@ class FindPlaceNameStrategy(Strategy):
                 else:
                     place = display_name.split(",")[1]
 
+            geodata = GeoDataModel()
+
+            try:
+                geodata.continent = COUNTRY_CODE[res["address"]["country_code"]]["continent"]["fr"]
+            except KeyError as e:
+                self.log("WARNING_997", f"Can't find key {e}", key=e)
+
+            geodata.country = country.strip()
+            geodata.city = region.strip()
+            geodata.place = place.strip()
+            cluster.external_data = geodata
+
+            location_hash = geodata.get_location_sha1()
+            cluster.location_hash = location_hash
+
+            self.add_db_object(geodata)
+            self.add_db_object(cluster)
+            nb_fetch_data += 1
+
+            self.log("INFO_0022", f"Fetching cluster {cluster.id} geocoding done")
+
             # L'API nominatim impose un delai de 1 sec entre chaque requete
             time.sleep(1)
 
-            try:
-                new_metadatas[cluster]["continent"] = COUNTRY_CODE[res["address"]["country_code"]]["continent"]["fr"]
-            except KeyError as e:
-                self.log("WARNING_997", f"Can't find key {e}", key=e)
-            new_metadatas[cluster]["country"] = country.strip()
-            new_metadatas[cluster]["region"] = region.strip()
-            new_metadatas[cluster]["place"] = place.strip()
-            new_metadatas[cluster]["address"] = res["address"]
-        return new_metadatas
+        query = select(func.count()).select_from(GeoClusterModel).where(GeoClusterModel.external_data_id.is_(None))
+        count = GeoClusterModel.execute_query(query=query)[0]
+
+        return {"good_geocoding": nb_fetch_data, "cluster_without_data": count, "cluster_with_error": geocoding_error}
 
     def process(self):
-        self.clusters = self._find_place_name()
+        return self._find_place_name()

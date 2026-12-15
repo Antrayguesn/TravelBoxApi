@@ -4,30 +4,56 @@ import uuid
 import numpy as np
 from sklearn.cluster import DBSCAN
 
+from travel_box_api.data.log import log
+from travel_box_api.data.image_data import ImageData
+from travel_box_api.data.cluster_data import ClusterData
 
-def _create_clusterize(data_images: dict, eps_km: float):
-    coordinates_list = [i.coord for i in data_images.values() if i.coord]
-    photo_paths = [i.path for i in data_images.values() if i.coord]
 
-    if not coordinates_list:
+def _create_clusterize(images: list[ImageData], eps_km: float) -> list[ClusterData]:
+    images_with_coords = [image for image in images if image.coord]
+
+    if not images_with_coords:
+        log("WARNING_994", "No images founded")
         return {}
 
-    coords = np.array(coordinates_list)
+    coords = np.asarray([image.coord for image in images_with_coords], dtype=np.float64)
 
+    print(coords)
     # Conversion en radians
     eps_in_radians = eps_km / 6371
 
     # Clustering by DBSCAN
     db = DBSCAN(eps=eps_in_radians, min_samples=3, metric="haversine").fit(np.radians(coords))
 
-    labels = db.labels_
-
     # labelize photo paths
     clusters = {}
-    for label, path, _ in zip(labels, photo_paths, coords, strict=False):
-        if label not in clusters:
-            clusters[label] = []
-        clusters[label].append(data_images[path])
+    label_to_uuid = {}
+    centroid_sums = {}
+    centroid_counts = {}
+
+    for label, image, _ in zip(db.labels_, images_with_coords, coords, strict=True):
+        if label == -1:
+            continue
+
+        if label not in label_to_uuid:
+            label_to_uuid[label] = str(uuid.uuid4())
+
+        cluster_id = label_to_uuid[label]
+
+        clusters.setdefault(cluster_id, ClusterData(cluster_id=cluster_id, esp=eps_km))
+        clusters[cluster_id].images.append(image.image_id)
+
+        if cluster_id not in centroid_sums:
+            centroid_counts[cluster_id] = 0
+            centroid_sums[cluster_id] = np.zeros(2)
+
+        centroid_counts[cluster_id] += 1
+        centroid_sums[cluster_id] += np.array(image.coord)
+
+    for cluster_id, cluster in clusters.items():
+        np_coord = tuple(centroid_sums[cluster_id] / centroid_counts[cluster_id])
+        cluster.coord = (float(np_coord[0]), float(np_coord[1]))
+        cluster.esp = eps_km
 
     return clusters
 
@@ -46,29 +72,5 @@ def compute_centroid(data_images: dict):
     return data_images
 
 
-def clusterize(data_images: dict, eps_km: float):
-    clusters = _create_clusterize(data_images, eps_km)
-    clusters_with_data = {}
-    # Cluster by GPS
-    for cluster_id, items in clusters.items():
-        paths = [item.path for item in items]
-        cluster_coords = np.array([item.coord for item in items])
-        cluster_datetime = np.array([item.datetime.timestamp() for item in items])
-
-        centroid = cluster_coords.mean(axis=0)
-        avg_datetime = cluster_datetime.mean(axis=0)
-
-        str_cluster_id = "ICanGroupThem" if cluster_id < 0 else str(uuid.uuid4())
-
-        clusters_with_data[str_cluster_id] = {}
-        clusters_with_data[str_cluster_id]["datetime"] = avg_datetime
-        clusters_with_data[str_cluster_id]["esp"] = eps_km
-
-        # Need to convert np array to tuple for json dump
-        clusters_with_data[str_cluster_id]["centroid"] = tuple(centroid)
-        clusters_with_data[str_cluster_id]["photos"] = {}
-
-        for path in paths:
-            # Dedup
-            clusters_with_data[str_cluster_id]["photos"][data_images[path].sha256] = data_images[path].to_json()
-    return clusters_with_data
+def clusterize(images: list[ImageData], eps_km: float):
+    return _create_clusterize(images, eps_km)

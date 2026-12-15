@@ -1,15 +1,33 @@
-import base64
+import os
 
 import numpy as np
 from flask import Flask, jsonify, request, send_from_directory
 
 from travel_box_api.conf.strategy_sequences import SEQUENCES
 from travel_box_api.strategy.strategy_manager import StrategyManager
-from travel_box_api.utils.get_map_service import get_cluster_by_location
+
+from travel_box_api.data.base import Base
+from travel_box_api.data.database import engine
+
+DEFAULT_IMPORT_DIR_PATH = "sorted/"
+IMPORTED_DIR_PATH_VAR = "TB_IMPORTED_DIR_PATH"
+
+DEFAULT_PHOTOS_DIR_PATH = "photos/"
+UNSORTED_PHOTOS_PATH_VAR = "TB_UNSORTED_PHOTOS_PATH"
+
+UNSORTED_PHOTOS_PATH = os.environ.get(UNSORTED_PHOTOS_PATH_VAR, DEFAULT_PHOTOS_DIR_PATH)
+SORTED_PHOTOS_PATH = os.environ.get(IMPORTED_DIR_PATH_VAR, DEFAULT_IMPORT_DIR_PATH)
 
 app = Flask(__name__)
 
 strategy_manager = StrategyManager()
+
+
+with engine.connect() as conn:
+    # Create database schema
+    Base.metadata.create_all(engine)
+    print("CREATED")
+
 
 # Dynamic
 for method, routes in SEQUENCES.items():
@@ -33,20 +51,13 @@ for method, routes in SEQUENCES.items():
 
 @app.route("/photos/<path:filename>")
 def serve_photos(filename):
-    # Using request args for path will expose you to directory traversal attacks
-    return send_from_directory("../photos", filename)
+    filename = filename.replace(UNSORTED_PHOTOS_PATH[1:], "")
+    return send_from_directory(UNSORTED_PHOTOS_PATH, filename[1:])
 
 
-@app.route("/sorted/<path:filename>")
+@app.route("/photos/sorted/<path:filename>")
 def serve_sorted(filename):
-    # Using request args for path will expose you to directory traversal attacks
-    return send_from_directory("../sorted", filename)
-
-
-@app.route("/get_cluster_by_location/<location_b64>")
-def get_cluster_by_location_api(location_b64):
-    location = base64.b64decode(location_b64).decode()
-    return get_cluster_by_location(location)
+    return send_from_directory("../../sorted", filename)
 
 
 if __name__ == "__main__":

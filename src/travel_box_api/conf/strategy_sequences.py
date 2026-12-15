@@ -2,63 +2,18 @@
 
 SEQUENCES = {
     "GET": {
-        "/group_photo_by_location": {
-            "STRATEGIES": [
-                "GroupPhotosByLocationStrategy",
-                "BuildClusterLocationStrategy",
-                "ImportClustersFromStructuredDirsStrategy",
-                "SplitUrbanClustersStrategy",
-                "ComputeCentroidStrategy",
-                "FindPlaceNameStrategy",
-                "ClusterGeocodingStrategy",
-                "ClusterTimeRangeStrategy",
-                "ComputeFarestDistanceStrategy",
-                "BuildClusterLocationStrategy",
-                "MergeClusterSameLocationStrategy",
-            ]
-        },
-        "/batch/find_urban_clusters": {"STRATEGIES": ["SplitUrbanClustersStrategy", "ComputeCentroidStrategy"]},
-        "/batch/group_photo_by_location": {
-            "STRATEGIES": ["ComputeCentroidStrategy", "GroupPhotosByLocationStrategy", "BuildClusterLocationStrategy"]
-        },
+        "/export_as_gpx": {"STRATEGIES": ["ExportClusterGPXStrategy"]},
+        "/clusters/": {"STRATEGIES": ["GetClustersStrategy"]},
+        "/cluster/<uuid:cluster_id>": {"STRATEGIES": [{"GetClusterStrategy": ["cluster_id"]}]},
+        "/map_cluster": {"STRATEGIES": ["GetClusterMapStrategy"]},
         "/batch/import_from_dir": {
             "STRATEGIES": [
                 "ImportClustersFromStructuredDirsStrategy",
             ]
         },
-        "/batch/find_place_name": {"STRATEGIES": ["FindPlaceStrategy"]},
-        "/batch/cluster_geocondig": {"STRATEGIES": ["ClusterGeocodingStrategy"]},
-        "/batch/export_as_gpx": {"STRATEGIES": ["ExportClusterGPXStrategy"]},
-        "/cluster/<uuid:cluster_id>": {"STRATEGIES": [{"GetClusterStrategy": ["cluster_id"]}]},
-        "/clusters/": {"STRATEGIES": ["GetClustersStrategy"]},
-        "/map_cluster": {"STRATEGIES": ["GetClusterMapStrategy"]},
-        "/stat_clusters": {"STRATEGIES": ["GetClustersStatStrategy"]},
-    },
-    "POST": {
-        "/photo/add_tags/<string:photo_id>": {
-            "STRATEGIES": [
-                {"AddPhotoTagsStrategy": ["photo_id", "data"]},
-            ]
-        }
-    },
-    "UPDATE": {
-        "/cluster/<string:cluster_id>": {
-            "STRATEGIES": [
-                {"UpdateClusterStrategy": ["cluster_id", "data"]},
-                "BuildClusterLocationStrategy",
-                "MergeClusterSameLocationStrategy",
-                "ComputeCentroidStrategy",
-                "ComputeFarestDistanceStrategy",
-            ]
-        }
-    },
-    "DELETE": {
-        "/cluster/<string:cluster_id>/<string:photo_id>": {
-            "STRATEGIES": [
-                {"DeletePhotoFromClusterStrategy": ["cluster_id", "photo_id"]},
-                "ComputeCentroidStrategy",
-                "ComputeFarestDistanceStrategy",
-            ]
-        }
-    },
+        "/batch/import_images": {"STRATEGIES": ["ImportImageStrategy", "GroupAllPhotosByLocationStrategy"]},
+        "/batch/find_place": {"STRATEGIES": ["FindPlaceNameStrategy"]},
+        "/batch/purge_cluster": {"STRATEGIES": ["ClearEmptyClusterStrategy"]},
+        "/batch/cluster_geocoding": {"STRATEGIES": ["ClusterGeocodingStrategy"]},
+    }
 }

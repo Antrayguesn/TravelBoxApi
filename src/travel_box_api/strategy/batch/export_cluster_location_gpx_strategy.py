@@ -1,9 +1,11 @@
 import base64
 import xml.etree.ElementTree as ET
-from datetime import datetime
 
 from travel_box_api.data.log import DEBUG_NO_KEY_COORD
 from travel_box_api.strategy.strategy import Strategy
+from travel_box_api.data.geocluster_model import GeoClusterModel
+
+from sqlalchemy import select
 
 
 # Get GPX file with geo informations of photos
@@ -24,31 +26,36 @@ class ExportClusterGPXStrategy(Strategy):
         trk_name = ET.SubElement(trk, "name")
         trk_name.text = "LazyGrouping"
 
-        for cluster_id, cluster in self.clusters.items():
+        query = (
+            select(GeoClusterModel)
+            .where(
+                GeoClusterModel.lat.is_not(None), GeoClusterModel.lon.is_not(None)
+            )
+        )
+        geoclusters = GeoClusterModel.execute_query(query=query)
+
+        for cluster in geoclusters:
+            if cluster.lon == 0 and cluster.lat == 0:
+                continue
             trk_cluster = None
             try:
                 trk_cluster = ET.SubElement(trk, "wpt")
-                trk_cluster.set("lon", str(cluster["centroid"][1]))
-                trk_cluster.set("lat", str(cluster["centroid"][0]))
+                trk_cluster.set("lon", str(cluster.lon))
+                trk_cluster.set("lat", str(cluster.lat))
             except KeyError as e:
-                self.log(DEBUG_NO_KEY_COORD, f"Can't find key {e} for cluster {cluster_id}", cluster_id=cluster_id)
+                self.log(DEBUG_NO_KEY_COORD, f"Can't find key {e} for cluster {cluster.cluster_id}", cluster_id=cluster.cluster_id)
                 continue
 
-            trk_time = ET.SubElement(trk_cluster, "time")
-            try:
-                t = datetime.fromtimestamp(cluster["datetime"]).isoformat()
-                trk_time.text = str(t)
-            except KeyError as e:
-                self.log(DEBUG_NO_KEY_COORD, f"Can't find key {e}", cluster_id=cluster_id)
-
             trk_name = ET.SubElement(trk_cluster, "name")
-            try:
-                trk_name.text = cluster["location"]
-            except KeyError:
-                trk_name.text = cluster_id
+            if cluster.human_data_id:
+                trk_name.text = cluster.human_data.get_location()
+            elif cluster.external_data_id:
+                trk_name.text = cluster.external_data.get_location()
+            else:
+                trk_name.text = str(cluster.cluster_id)
 
-            trk_name = ET.SubElement(trk_cluster, "desc")
-            trk_name.text = cluster_id
+            trk_desc = ET.SubElement(trk_cluster, "desc")
+            trk_desc.text = str(cluster.cluster_id)
 
         return ET.tostring(gpx)
 
