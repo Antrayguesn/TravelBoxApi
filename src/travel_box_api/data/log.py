@@ -1,6 +1,5 @@
 import logging
 import time
-import os
 
 
 logger = logging.getLogger(__name__)

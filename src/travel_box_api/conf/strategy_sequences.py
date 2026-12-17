@@ -5,6 +5,7 @@ SEQUENCES = {
         "/export_as_gpx": {"STRATEGIES": ["ExportClusterGPXStrategy"]},
         "/clusters/": {"STRATEGIES": ["GetClustersStrategy"]},
         "/cluster/<uuid:cluster_id>": {"STRATEGIES": [{"GetClusterStrategy": ["cluster_id"]}]},
+        "/image/<uuid:image_id>/tags": {"STRATEGIES": [{"GetImageTagsStrategy": ["image_id"]}]},
         "/map_cluster": {"STRATEGIES": ["GetClusterMapStrategy"]},
         "/batch/import_from_dir": {
             "STRATEGIES": [
@@ -20,5 +21,8 @@ SEQUENCES = {
             "GroupAllPhotosByLocationStrategy",
             "ImportClustersFromStructuredDirsStrategy"
         ]}
+    },
+    "POST": {
+        "/image/<uuid:image_id>/tag/<string:tag_label>": {"STRATEGIES": [{"AddImageTagStrategy": ["image_id", "tag_label"]}]}
     }
 }

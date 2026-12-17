@@ -9,12 +9,12 @@ from travel_box_api.data.database import engine
 
 
 class Base(DeclarativeBase):
-    created_time: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
-    )
-    modified_time: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
-    )
+    #created_time: Mapped[datetime] = mapped_column(
+    #    DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
+    #)
+    #modified_time: Mapped[datetime] = mapped_column(
+    #    DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
+    #)
 
     @classmethod
     def get_all(cls):

@@ -50,6 +50,7 @@ for method, routes in SEQUENCES.items():
 @app.route("/photos/<path:filename>")
 def serve_photos(filename):
     filename = filename.replace(UNSORTED_PHOTOS_PATH[1:], "")
+    print(filename)
     return send_from_directory(UNSORTED_PHOTOS_PATH, filename[1:])
 
 
