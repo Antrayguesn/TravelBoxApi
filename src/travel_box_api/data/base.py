@@ -1,20 +1,19 @@
 import uuid
 from collections.abc import Iterable
-from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy import select
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from travel_box_api.data.database import engine
 
 
 class Base(DeclarativeBase):
-    created_time: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
-    )
-    modified_time: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
-    )
+    # created_time: Mapped[datetime] = mapped_column(
+    #    DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
+    # )
+    # modified_time: Mapped[datetime] = mapped_column(
+    #    DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc)
+    # )
 
     @classmethod
     def get_all(cls):

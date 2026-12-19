@@ -1,5 +1,5 @@
-#!/bin/python3
 from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.data.log import ERROR_STRATEGY_PARAMETER, EXCEPTION_STRATEGY_PARAMETER
 from travel_box_api.strategy.strategy import Strategy
 
 
@@ -13,8 +13,8 @@ class GetClusterStrategy(Strategy):
         try:
             cluster_id = self.listener_parameters["cluster_id"]
         except KeyError as e:
-            self.log("EXCEPTION_002", e)
-            self.log("ERROR_002", f"Strategy can't find parameter {e}", parameter=e)
+            self.log(EXCEPTION_STRATEGY_PARAMETER, e)
+            self.log(ERROR_STRATEGY_PARAMETER, f"Strategy can't find parameter {e}", parameter=e)
             raise e
 
         geocluster = GeoClusterModel.find(cluster_id=cluster_id)[0]

@@ -5,7 +5,14 @@ import time
 
 import travel_box_api.strategy
 from travel_box_api.data.base import Base
-from travel_box_api.data.log import INFO_END_PROCESS, INFO_LOADING_DATA, INFO_RUN_STRATEGIES, log
+from travel_box_api.data.log import (
+    ERROR_INVALID_STRATEGY,
+    ERROR_MISSING_PARAMETER,
+    INFO_END_PROCESS,
+    INFO_LOADING_DATA,
+    INFO_RUN_STRATEGIES,
+    log,
+)
 from travel_box_api.error.no_parameters_found_error import NoParametersFoundError
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.singleton import Singleton
@@ -57,9 +64,15 @@ class StrategyManager(metaclass=Singleton):
                         t1 = time.perf_counter()
                         return_strategy = strategy_running.run(**params)
                         t2 = time.perf_counter()
-                        log(INFO_END_PROCESS, f"End of strategy {strat}", "000", strategy_name=strat, spent_time_ms=(t2 - t1) * 1000)
+                        log(
+                            INFO_END_PROCESS,
+                            f"End of strategy {strat}",
+                            "000",
+                            strategy_name=strat,
+                            spent_time_ms=(t2 - t1) * 1000,
+                        )
                     except KeyError as e:
-                        log("ERROR_0002", f"Can found arg {e}", "000")
+                        log(ERROR_MISSING_PARAMETER, f"Can found arg {e}", "000")
                         raise KeyError from e
 
             elif isinstance(strategy, str):
@@ -67,9 +80,15 @@ class StrategyManager(metaclass=Singleton):
                 t1 = time.perf_counter()
                 return_strategy = strategy_running.run()
                 t2 = time.perf_counter()
-                log(INFO_END_PROCESS, f"End of strategy {strategy}", "000", strategy_name=strategy, spent_time_ms=(t2 - t1) * 1000)
+                log(
+                    INFO_END_PROCESS,
+                    f"End of strategy {strategy}",
+                    "000",
+                    strategy_name=strategy,
+                    spent_time_ms=(t2 - t1) * 1000,
+                )
             else:
-                log("ERROR_0001", f"Paramater not reconized {strategy}", self.SERVICE_CODE)
+                log(ERROR_INVALID_STRATEGY, f"Paramater not reconized {strategy}", self.SERVICE_CODE)
                 raise NoParametersFoundError(f"Paramater not reconized {strategy}")
 
             if strategy_running:

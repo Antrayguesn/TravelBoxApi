@@ -1,6 +1,7 @@
 import os
 
 from travel_box_api.data.image_model import ImageModel
+from travel_box_api.data.log import DEBUG_IMAGE_ALREADY_IMPORTED
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import image_data_factory
 
@@ -14,12 +15,12 @@ UNSORTED_PHOTOS_PATH = os.environ.get(UNSORTED_PHOTOS_PATH_VAR, DEFAULT_PHOTOS_D
 class ImportImageStrategy(Strategy):
     def __init__(self):
         super().__init__()
-        self.STRATEGY_CODE = "010"
+        self.STRATEGY_CODE = "011"
 
     def process(self):
         for image in image_data_factory(UNSORTED_PHOTOS_PATH, []):
             if ImageModel.find(sha256=image.sha256):
-                self.log("DEBUG_995", f"{image.path} déjà importer", image_path=image.path)
+                self.log(DEBUG_IMAGE_ALREADY_IMPORTED, f"{image.path} déjà importer", image_path=image.path)
                 continue
 
             db_image = ImageModel()
