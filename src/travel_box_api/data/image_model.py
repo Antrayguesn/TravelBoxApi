@@ -10,9 +10,8 @@ from travel_box_api.data.base import Base
 from travel_box_api.data.image_data import ImageData
 
 if TYPE_CHECKING:
-    from travel_box_api.data.cluster_model import ClusterModel
-    from travel_box_api.data.tag_model import TagModel
     from travel_box_api.data.association_table import TagImageModel
+    from travel_box_api.data.cluster_model import ClusterModel
 
 
 class ImageModel(Base):
@@ -34,9 +33,7 @@ class ImageModel(Base):
     )
 
     tags: Mapped[list["TagImageModel"]] = relationship(
-        back_populates="image",
-        cascade="all, delete-orphan",
-        lazy="joined"
+        back_populates="image", cascade="all, delete-orphan", lazy="joined"
     )
 
     def to_dict(self):

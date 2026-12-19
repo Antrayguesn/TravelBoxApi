@@ -4,7 +4,13 @@ from travel_box_api.data.cluster_model import ClusterModel
 from travel_box_api.data.geocluster_model import GeoClusterModel
 from travel_box_api.data.geodata_model import GeoDataModel
 from travel_box_api.data.image_model import ImageModel
-from travel_box_api.data.log import DEBUG_PARSING_DIR
+from travel_box_api.data.log import (
+    DEBUG_EXISTING_GEOCLUSTER,
+    DEBUG_IMPORT_DIRECTORY,
+    DEBUG_PARSING_DIR,
+    WARNING_INVALID_DIRECTORY_STRUCTURE,
+    WARNING_MULTIPLE_GEOCLUSTERS,
+)
 from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import load_images_from_paths_list
 
@@ -74,11 +80,11 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
                 continue
 
             location = os.path.relpath(root, import_dir_path)
-            self.log("DEBUG_779", f"Parsing directory : {location}", location=location)
+            self.log(DEBUG_IMPORT_DIRECTORY, f"Parsing directory : {location}", location=location)
             parts_location = location.split(os.sep)
 
             if len(parts_location) < MIN_LOCATION:
-                self.log("WARNING_994", f"{location} is not a valid struct")
+                self.log(WARNING_INVALID_DIRECTORY_STRUCTURE, f"{location} is not a valid struct")
                 continue
 
             geodata = self._get_geodata(parts_location)
@@ -87,7 +93,7 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
             gcms = GeoClusterModel.find(location_hash=location_hash)
 
             if len(gcms) > 1:
-                self.log("WARNING_778", f"Multiple GeoClusters found for {location}")
+                self.log(WARNING_MULTIPLE_GEOCLUSTERS, f"Multiple GeoClusters found for {location}")
                 continue
 
             already_exist_cluster = False
@@ -96,7 +102,7 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
                 geocluster = gcms[0]
                 cluster = geocluster.cluster
 
-                self.log("DEBUG_778", f"Existing GeoCluster found for {location}")
+                self.log(DEBUG_EXISTING_GEOCLUSTER, f"Existing GeoCluster found for {location}")
                 already_exist_cluster = True
 
             else:

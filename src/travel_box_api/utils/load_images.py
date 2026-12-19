@@ -1,7 +1,13 @@
 import os
 
 from travel_box_api.data.image_data import ImageData
-from travel_box_api.data.log import DEBUG_PHOTO_CURRENTLY_PROCESS, INFO_LOADING_PHOTO, WARNING_UNEXECPT_ERROR, log
+from travel_box_api.data.log import (
+    DEBUG_PHOTO_CURRENTLY_PROCESS,
+    EXCEPTION_IMAGE_LOADING,
+    INFO_LOADING_PHOTO,
+    WARNING_UNEXECPT_ERROR,
+    log,
+)
 
 
 def load_images_from_dir(path, exclude_list: list = None):
@@ -67,5 +73,5 @@ def load_images_from_paths_list(paths_list: list):
         try:
             yield ImageData(path)
         except Exception as e:
-            log("EXCEPTION_001", e)
+            log(EXCEPTION_IMAGE_LOADING, e)
             continue

@@ -5,6 +5,11 @@ import requests
 from sqlalchemy import func, select
 
 from travel_box_api.data.geocluster_model import GeoClusterModel
+from travel_box_api.data.log import (
+    EXCEPTION_CLUSTER_GEOCODING,
+    WARNING_GEOCODING_RESPONSE,
+    WARNING_MISSING_CLUSTER_KEY,
+)
 from travel_box_api.strategy.strategy import Strategy
 
 API_URL_NOMINATIM = "https://nominatim.openstreetmap.org/search.php?city={place}&country={country}&format=jsonv2"
@@ -36,9 +41,15 @@ class ClusterGeocodingStrategy(Strategy):
         return location.strip()
 
     def __search_cluster_coord(self):
+        bad_cluster_ids = ClusterGeocodingStrategy.get_bad_cluster()
         query = (
             select(GeoClusterModel)
-            .where(GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has())
+            .where(
+                GeoClusterModel.lat.is_(None),
+                GeoClusterModel.lon.is_(None),
+                GeoClusterModel.human_data.has(),
+                GeoClusterModel.id.not_in(bad_cluster_ids),
+            )
             .limit(LIMIT_BATCH)
         )
 
@@ -47,8 +58,6 @@ class ClusterGeocodingStrategy(Strategy):
         modified_cluster = 0
 
         for cluster in geoclusters:
-            if cluster.id in ClusterGeocodingStrategy.get_bad_cluster():
-                continue
             try:
                 place = cluster.human_data.city if cluster.human_data.city else cluster.human_data.place
                 country = cluster.human_data.country
@@ -61,6 +70,7 @@ class ClusterGeocodingStrategy(Strategy):
                     headers={"User-agent": "classify - v0.1", "Accept-Language": "fr-FR, en;q=0.8"},
                     timeout=60,
                 )
+                self.log("INFO_001", f"Fetching data for cluster {cluster.id}", cluster_id=cluster.id)
                 if req.status_code == CODE_NOMINATIM_TOO_MANY_REQUEST:
                     return {
                         "modified_cluster": 0,
@@ -69,15 +79,17 @@ class ClusterGeocodingStrategy(Strategy):
                     }
                 time.sleep(1)
             except KeyError as e:
-                self.log("WARNING_0010", f"Impossible de trouver la clé {e}")
+                self.log(WARNING_MISSING_CLUSTER_KEY, f"Impossible de trouver la clé {e}")
 
             try:
                 res = req.json()
             except Exception as e:
                 self.log(
-                    "WARNIG_995", f"Error occuring while fecthing cluster data {cluster.id}", cluster_id=cluster.id
+                    WARNING_GEOCODING_RESPONSE,
+                    f"Error occuring while fecthing cluster data {cluster.id}",
+                    cluster_id=cluster.id,
                 )
-                self.log("EXCEPTION_003", e)
+                self.log(EXCEPTION_CLUSTER_GEOCODING, e)
                 continue
 
             details = None
@@ -85,6 +97,7 @@ class ClusterGeocodingStrategy(Strategy):
             if res:
                 details = res[0]
             else:
+                self.log("WARNING_001", f"no data for cluster {cluster.id}", cluster_id=cluster.id)
                 ClusterGeocodingStrategy.add_bad_cluster(cluster.id)
                 continue
 
@@ -99,7 +112,12 @@ class ClusterGeocodingStrategy(Strategy):
         query = (
             select(func.count())
             .select_from(GeoClusterModel)
-            .where(GeoClusterModel.lat.is_(None), GeoClusterModel.lon.is_(None), GeoClusterModel.human_data.has())
+            .where(
+                GeoClusterModel.lat.is_(None),
+                GeoClusterModel.lon.is_(None),
+                GeoClusterModel.human_data.has(),
+                GeoClusterModel.id.not_in(ClusterGeocodingStrategy.get_bad_cluster()),
+            )
         )
 
         count = GeoClusterModel.execute_query(query=query)[0]
