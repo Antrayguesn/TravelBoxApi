@@ -1,7 +1,7 @@
 # Request's data are passed by the data arg
 
 SEQUENCES = {
-    "GET": {
+    "HTTP:GET": {
         "/export_as_gpx": {"STRATEGIES": ["ExportClusterGPXStrategy"]},
         "/clusters/": {"STRATEGIES": ["GetClustersStrategy"]},
         "/tags/": {"STRATEGIES": ["GetTagsStrategy"]},
@@ -25,12 +25,12 @@ SEQUENCES = {
             ]
         },
     },
-    "POST": {
+    "HTTP:POST": {
         "/image/<uuid:image_id>/tag/<string:tag_label>": {
             "STRATEGIES": [{"AddImageTagStrategy": ["image_id", "tag_label"]}]
         }
     },
-    "DELETE": {
+    "HTTP:DELETE": {
         "/image/<uuid:image_id>/tag/<uuid:tag_id>": {"STRATEGIES": [{"DeleteImageTagStrategy": ["image_id", "tag_id"]}]}
     },
 }

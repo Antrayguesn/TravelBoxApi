@@ -1,9 +1,10 @@
 import os
 
+from pilgrim_orchestrator.strategy.strategy import Strategy
+
 from travel_box_api.data.cluster_model import ClusterModel
 from travel_box_api.data.geocluster_model import GeoClusterModel
 from travel_box_api.data.image_model import ImageModel
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.clusterization import clusterize
 
 ESP_KM = 4
@@ -32,5 +33,5 @@ class GroupAllPhotosByLocationStrategy(Strategy):
 
             c = ClusterModel(images=images_model_cluster, type="FromDir")
             gc = GeoClusterModel(cluster=c, lat=v.coord[0], lon=v.coord[1], esp=v.esp)
-            self.add_db_object(c)
-            self.add_db_object(gc)
+            self.add_object(c)
+            self.add_object(gc)

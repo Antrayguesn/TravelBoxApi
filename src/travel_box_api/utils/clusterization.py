@@ -2,18 +2,21 @@ import copy
 import uuid
 
 import numpy as np
+from pilgrim_orchestrator.service.log import get_logger, log_event
 from sklearn.cluster import DBSCAN
 
 from travel_box_api.data.cluster_data import ClusterData
 from travel_box_api.data.image_data import ImageData
-from travel_box_api.data.log import WARNING_NO_IMAGES_TO_CLUSTER, log
+from travel_box_api.data.log import WARNING_NO_IMAGES_TO_CLUSTER
+
+logger = get_logger(__package__.split(".")[0])
 
 
 def _create_clusterize(images: list[ImageData], eps_km: float) -> dict[uuid.UUID, ClusterData]:
     images_with_coords = [image for image in images if image.coord]
 
     if not images_with_coords:
-        log(WARNING_NO_IMAGES_TO_CLUSTER, "No images founded")
+        log_event(logger, WARNING_NO_IMAGES_TO_CLUSTER, "No images founded")
         return {}
 
     coords = np.asarray([image.coord for image in images_with_coords], dtype=np.float64)

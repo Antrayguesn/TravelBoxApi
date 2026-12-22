@@ -1,6 +1,7 @@
+from pilgrim_orchestrator.strategy.strategy import Strategy
+
 from travel_box_api.data.association_table import TagImageModel
 from travel_box_api.data.log import ERROR_STRATEGY_PARAMETER, EXCEPTION_STRATEGY_PARAMETER
-from travel_box_api.strategy.strategy import Strategy
 
 
 class GetImageTagsStrategy(Strategy):
