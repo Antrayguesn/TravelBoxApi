@@ -2,6 +2,7 @@ import re
 import time
 
 import requests
+from pilgrim_orchestrator.strategy.strategy import Strategy
 from sqlalchemy import func, select
 
 from travel_box_api.data.geocluster_model import GeoClusterModel
@@ -10,7 +11,6 @@ from travel_box_api.data.log import (
     WARNING_GEOCODING_RESPONSE,
     WARNING_MISSING_CLUSTER_KEY,
 )
-from travel_box_api.strategy.strategy import Strategy
 
 API_URL_NOMINATIM = "https://nominatim.openstreetmap.org/search.php?city={place}&country={country}&format=jsonv2"
 
@@ -104,7 +104,7 @@ class ClusterGeocodingStrategy(Strategy):
             try:
                 cluster.lat = float(details["lat"])
                 cluster.lon = float(details["lon"])
-                self.add_db_object(cluster)
+                self.add_object(cluster)
                 modified_cluster += 1
             except KeyError:
                 continue

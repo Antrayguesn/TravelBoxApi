@@ -1,11 +1,11 @@
 import base64
 import xml.etree.ElementTree as ET
 
+from pilgrim_orchestrator.strategy.strategy import Strategy
 from sqlalchemy import select
 
 from travel_box_api.data.geocluster_model import GeoClusterModel
 from travel_box_api.data.log import DEBUG_NO_KEY_COORD
-from travel_box_api.strategy.strategy import Strategy
 
 
 # Get GPX file with geo informations of photos

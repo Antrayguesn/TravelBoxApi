@@ -1,5 +1,7 @@
 import os
 
+from pilgrim_orchestrator.strategy.strategy import Strategy
+
 from travel_box_api.data.cluster_model import ClusterModel
 from travel_box_api.data.geocluster_model import GeoClusterModel
 from travel_box_api.data.geodata_model import GeoDataModel
@@ -11,7 +13,6 @@ from travel_box_api.data.log import (
     WARNING_INVALID_DIRECTORY_STRUCTURE,
     WARNING_MULTIPLE_GEOCLUSTERS,
 )
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import load_images_from_paths_list
 
 DEFAULT_IMPORT_DIR_PATH = "sorted/"
@@ -120,7 +121,7 @@ class ImportClustersFromStructuredDirsStrategy(Strategy):
 
             cluster.images.extend(images)
 
-            self.add_db_object(geocluster)
+            self.add_object(geocluster)
 
         return {"created_cluster": created_cluster, "modified_cluster": modified_cluster}
 

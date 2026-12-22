@@ -1,8 +1,9 @@
 import os
 
+from pilgrim_orchestrator.strategy.strategy import Strategy
+
 from travel_box_api.data.image_model import ImageModel
 from travel_box_api.data.log import DEBUG_IMAGE_ALREADY_IMPORTED
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.load_images import image_data_factory
 
 DEFAULT_PHOTOS_DIR_PATH = "photos"
@@ -33,4 +34,4 @@ class ImportImageStrategy(Strategy):
             db_image.path = image.path
 
             db_image.sha256 = image.sha256
-            self.add_db_object(db_image)
+            self.add_object(db_image)

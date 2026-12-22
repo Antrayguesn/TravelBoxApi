@@ -1,18 +1,9 @@
-import logging
-import time
-
-logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO, format="")
-
-INFO_RUN_STRATEGY = "INFO_001"
 INFO_LOADING_DATA = "INFO_002"
 INFO_PROCESSING_DATA = "INFO_003"
 INFO_WRITING_DATA = "INFO_004"
-INFO_END_PROCESS = "INFO_005"
 INFO_LOADING_PHOTO = "INFO_006"
 INFO_NO_CLUSTERS_TO_GEOCODE = "INFO_007"
 INFO_CLUSTER_GEOCODING_COMPLETE = "INFO_008"
-INFO_RUN_STRATEGIES = "INFO_009"
 
 WARNING_UNEXECPT_ERROR = "WARNING_001"
 WARNING_NO_CENTROID = "WARNING_002"
@@ -39,33 +30,9 @@ DEBUG_EXISTING_GEOCLUSTER = "DEBUG_015"
 
 ERROR_NO_PHOTO_PATH = "ERROR_001"
 ERROR_ATTRIBUTE_ERROR = "ERROR_002"
-ERROR_INVALID_STRATEGY = "ERROR_003"
-ERROR_MISSING_PARAMETER = "ERROR_004"
 ERROR_GEOCODING = "ERROR_005"
 ERROR_STRATEGY_PARAMETER = "ERROR_006"
 
 EXCEPTION_IMAGE_LOADING = "EXCEPTION_001"
 EXCEPTION_STRATEGY_PARAMETER = "EXCEPTION_002"
 EXCEPTION_CLUSTER_GEOCODING = "EXCEPTION_003"
-
-
-def log(code, msg, service_code=None, **kwargs):
-    severity = code.split("_")[0]
-    json_log = {
-        "timestamp": int(time.time()),
-        "CODE": code,
-        "MSG": msg,
-        "SEVERITY": severity,
-        "SERVICE_CODE": service_code,
-        **kwargs,
-    }
-    if severity == "INFO":
-        logger.info(json_log)
-    elif severity == "DEBUG":
-        logger.debug(json_log)
-    elif severity == "ERROR":
-        logger.error(json_log)
-    elif severity == "WARNING":
-        logger.warning(json_log)
-    elif severity == "EXECPTION":
-        logger.exception(msg)

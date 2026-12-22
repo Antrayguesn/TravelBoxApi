@@ -1,8 +1,8 @@
 #!/bin/python3
+from pilgrim_orchestrator.strategy.strategy import Strategy
 from sqlalchemy import delete
 
 from travel_box_api.data.cluster_model import ClusterModel
-from travel_box_api.strategy.strategy import Strategy
 
 
 class ClearEmptyClusterStrategy(Strategy):

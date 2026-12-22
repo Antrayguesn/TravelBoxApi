@@ -4,6 +4,7 @@ import re
 import time
 
 import requests
+from pilgrim_orchestrator.strategy.strategy import Strategy
 from sqlalchemy import func, select
 
 from travel_box_api.data.geocluster_model import GeoClusterModel
@@ -17,7 +18,6 @@ from travel_box_api.data.log import (
     INFO_NO_CLUSTERS_TO_GEOCODE,
     WARNING_MISSING_COUNTRY_CODE,
 )
-from travel_box_api.strategy.strategy import Strategy
 from travel_box_api.utils.country_code import COUNTRY_CODE
 
 # DUCKDUCK_URL = "https://duckduckgo.com/?q={search}&kl={locale}&format=json&kp=-2&kc=1&kaf=1"
@@ -137,8 +137,8 @@ class FindPlaceNameStrategy(Strategy):
             location_hash = geodata.get_location_sha1()
             cluster.location_hash = location_hash
 
-            self.add_db_object(geodata)
-            self.add_db_object(cluster)
+            self.add_object(geodata)
+            self.add_object(cluster)
             nb_fetch_data += 1
 
             self.log(INFO_CLUSTER_GEOCODING_COMPLETE, f"Fetching cluster {cluster.id} geocoding done")

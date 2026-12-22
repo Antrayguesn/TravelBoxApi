@@ -15,6 +15,12 @@ Display everything in a simple and user-friendly interface: either as an interac
 * `TB_UNSORTED_PHOTOS_PATH`: Path to the unsorted photos. (default "photos/")
 * `TB_PATH_TO_DATA_FILE_DIR`: Path to the data file (where all information of this API are stored)
 
+## Run
+
+```
+.venv/bin/uv run flask --app travel_box_api.__main__:app run --debug
+```
+
 ## Build
 ### Python
 

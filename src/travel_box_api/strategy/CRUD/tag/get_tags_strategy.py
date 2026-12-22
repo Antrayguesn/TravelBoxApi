@@ -1,5 +1,5 @@
 from travel_box_api.data.tag_model import TagModel
-from travel_box_api.strategy.strategy import Strategy
+from pilgrim_orchestrator.strategy.strategy import Strategy
 
 
 class GetTagsStrategy(Strategy):

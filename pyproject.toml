@@ -14,6 +14,7 @@ dependencies = [
     "exif",
     "scikit-learn",
     "sqlalchemy>=2.0.58",
+    "pilgrim-orchestrator",
 ]
 
 [project.urls]
@@ -48,3 +49,6 @@ select = [
     "ARG",
     "PL"
 ]
+
+[tool.uv.sources]
+pilgrim-orchestrator = { path = "../pilgrim-orchestrator", editable = true }

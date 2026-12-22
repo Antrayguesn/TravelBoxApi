@@ -1,12 +1,12 @@
 import os
+import logging
 
-import numpy as np
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, send_from_directory
+from pilgrim_orchestrator.pilgrim_orchestrator import PilgrimOrchestrator
+from pilgrim_orchestrator.service.log import JsonFormatter
 
-from travel_box_api.conf.strategy_sequences import SEQUENCES
 from travel_box_api.data.base import Base
 from travel_box_api.data.database import engine
-from travel_box_api.strategy.strategy_manager import StrategyManager
 
 DEFAULT_IMPORT_DIR_PATH = "sorted/"
 IMPORTED_DIR_PATH_VAR = "TB_IMPORTED_DIR_PATH"
@@ -19,32 +19,23 @@ SORTED_PHOTOS_PATH = os.environ.get(IMPORTED_DIR_PATH_VAR, DEFAULT_IMPORT_DIR_PA
 
 app = Flask(__name__)
 
-strategy_manager = StrategyManager()
 
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(JsonFormatter())
+    logger.addHandler(handler)
+
+
+po = PilgrimOrchestrator(__package__, Base.save_all, listener_context={"flask_app": app})
 
 with engine.connect() as conn:
     # Create database schema
     Base.metadata.create_all(engine)
 
-
-# Dynamic
-for method, routes in SEQUENCES.items():
-    for route, config in routes.items():
-        strategies = config.get("STRATEGIES", [])
-
-        def endpoint_function(strategies=strategies):
-            def handler(**kwargs):
-                args = np.array([list(s.values()) for s in strategies if isinstance(s, dict)]).flatten().tolist()
-                if "data" in args:
-                    response = strategy_manager.run_sequence(strategies, data=request.json, **kwargs)
-                else:
-                    response = strategy_manager.run_sequence(strategies, **kwargs)
-                return jsonify(response)
-
-            return handler
-
-        endpoint_name = f"{method}_{route.replace('/', '_')}".strip("_")
-        app.route(route, methods=[method], endpoint=endpoint_name)(endpoint_function())
+po.run()
 
 
 @app.route("/photos/<path:filename>")
